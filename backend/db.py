@@ -206,6 +206,23 @@ CREATE TABLE IF NOT EXISTS row_locks(
   acquired_at TEXT NOT NULL,
   ttl_seconds INTEGER NOT NULL DEFAULT 300
 );
+
+CREATE TABLE IF NOT EXISTS topology_switches(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  trade_date TEXT UNIQUE NOT NULL,
+  version INTEGER NOT NULL,
+  status TEXT NOT NULL,
+  bridge_module TEXT NOT NULL,
+  bridge_state TEXT NOT NULL,
+  ready_flag INTEGER NOT NULL DEFAULT 0,
+  input_stamp TEXT,
+  ready_input_stamp TEXT,
+  attempt_id TEXT,
+  holder TEXT,
+  started_at TEXT NOT NULL,
+  ready_at TEXT,
+  updated_at TEXT NOT NULL
+);
 """
 
 

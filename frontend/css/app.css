@@ -499,6 +499,112 @@ select {
   font-size: 0.78rem;
 }
 
+.audit-feed li.topology {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.6rem;
+}
+
+.audit-feed li.contention {
+  border-left: 3px solid var(--danger);
+  padding-left: 0.6rem;
+}
+
+.audit-detail {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  word-break: break-all;
+}
+
+/* 拓扑就绪门 */
+.topo-gate,
+.topo-strip {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.topo-gate.ok,
+.topo-strip.ok {
+  border-color: var(--accent-dim);
+}
+
+.topo-gate.blocked,
+.topo-strip.blocked {
+  border-color: var(--danger);
+}
+
+.topo-gate h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.topo-alert {
+  margin: 0.4rem 0 0.75rem;
+  color: var(--warn);
+  font-size: 0.85rem;
+}
+
+.topo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.topo-grid label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 0.15rem;
+}
+
+.topo-grid code {
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+.topo-grid .flag-on {
+  color: var(--accent);
+}
+
+.topo-grid .flag-off {
+  color: var(--danger);
+}
+
+.topo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.topo-strip code {
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
+.topo-strip .flag-on {
+  color: var(--accent);
+}
+
+.topo-strip .flag-off {
+  color: var(--danger);
+}
+
+.topo-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
 /* 反馈 */
 .flash {
   padding: 0.55rem 0.85rem;

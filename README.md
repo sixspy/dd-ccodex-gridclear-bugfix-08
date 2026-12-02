@@ -15,6 +15,7 @@
 | 出清快照→结算 | 未封存整笔拒写正式结算 | 影子结算草案待封存后原子升正 |
 | 阻塞锁→偏差考核 | 缺阻塞锁整笔拒写考核 | 影子考核草案 |
 | 闸门→出清演算 | 未关闸禁跑正式出清 | 试算出清不落正式封存链 |
+| 拓扑切换→出清 | 拓扑切换未完成禁出清（就绪核验与出清同事务） | 切换中出清入影子演算匣、就绪后原子升正 |
 
 ## 账号
 
@@ -44,8 +45,8 @@ python scripts/count_loc.py
 
 ## 业务模块（后端）
 
-`clearing_engine` · `gates_svc` · `clearing_svc` · `snapshots_svc` · `settlements_svc` · `congestion_svc` · `imbalance_svc` · `market_svc` · `audit_svc` · `locks_svc` · `stubs_scada` · `stubs_cim`
+`clearing_engine` · `gates_svc` · `clearing_svc` · `snapshots_svc` · `settlements_svc` · `congestion_svc` · `imbalance_svc` · `market_svc` · `audit_svc` · `locks_svc` · `topology_svc` · `stubs_scada` · `stubs_cim`
 
 ## 前端视图
 
-出清看板 · 申报曲线 · 结算流水 · 阻塞锁 · 偏差考核 · 交易日历 · 机组 · 主体 · 空桩桥 · 操作审计
+出清看板 · 申报曲线 · 结算流水 · 阻塞锁 · 偏差考核 · 交易日历 · 机组 · 主体 · 空桩桥（拓扑桥接空桩）· 操作审计

@@ -23,6 +23,10 @@ H3_CHOICES = {
         "未关闸禁跑正式出清",
         "只算试算出清不落正式快照",
     ),
+    "topology_path": (
+        "拓扑切换未完成禁出清（就绪核验与出清同事务）",
+        "切换中出清入影子演算匣、就绪后原子升正",
+    ),
 }
 
 TABLES = [
@@ -40,6 +44,7 @@ TABLES = [
     "audit_logs",
     "change_history",
     "row_locks",
+    "topology_switches",
 ]
 
 STUB_MODULES = ["scada_meter_bridge", "cim_topology_bridge"]

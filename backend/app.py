@@ -20,6 +20,7 @@ from settlements_svc import router as settlements_router
 from snapshots_svc import router as snapshots_router
 from stubs_cim import router as cim_stub_router
 from stubs_scada import router as scada_stub_router
+from topology_svc import router as topology_router
 
 app = FastAPI(title=PRODUCT, description=SKELETON)
 app.add_middleware(
@@ -41,6 +42,7 @@ for r in (
     imbalance_router,
     locks_router,
     audit_router,
+    topology_router,
     scada_stub_router,
     cim_stub_router,
 ):

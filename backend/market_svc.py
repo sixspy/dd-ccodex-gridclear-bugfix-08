@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from auth import AuthHeader, require_trader_or_dispatcher, require_user
 from db import connect, now_iso, write_audit
+from topology_svc import topology_state
 
 router = APIRouter(tags=["market"])
 
@@ -152,4 +153,6 @@ def period_dashboard(period_id: int, authorization: AuthHeader):
         "congestion_locked": bool(lock and lock["locked"]),
         "latest_snapshot": dict(snap) if snap else None,
         "formal_settlement_mwh": formal_sum,
+        # 拓扑就绪位与演算输入戳并排暴露，供看板核对，禁切换中桩假就绪
+        "topology": topology_state(conn, per["trade_date"]),
     }

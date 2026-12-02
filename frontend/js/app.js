@@ -101,6 +101,7 @@ createApp({
     const units = ref([]);
     const participantRows = ref([]);
     const auditRows = ref([]);
+    const auditKind = ref("");
     const stubErr = ref("");
     const bidForm = ref({
       unit_code: "U-GAS-04",
@@ -116,6 +117,7 @@ createApp({
     const boardKpis = computed(() => {
       if (!board.value) return [];
       const snap = board.value.latest_snapshot;
+      const topo = board.value.topology;
       return [
         { label: "申报闸", value: board.value.gate_state === "closed" ? "已关闸" : "开放" },
         { label: "边际电价", value: snap ? snap.marginal_price : "—" },
@@ -123,7 +125,35 @@ createApp({
         { label: "快照状态", value: snap ? snap.snapshot_status : "无" },
         { label: "正式结算", value: board.value.formal_settlement_mwh + " MWh" },
         { label: "阻塞锁", value: board.value.congestion_locked ? "已锁定" : "未锁定" },
+        { label: "拓扑就绪", value: topo ? (topo.ready ? "就绪" : "未就绪（禁出清）") : "—" },
       ];
+    });
+
+    const topoPhaseLabel = computed(() => {
+      const topo = board.value && board.value.topology;
+      if (!topo) return "—";
+      return {
+        legacy: "沿用旧拓扑",
+        ready: "已就绪",
+        in_progress: "切换中",
+        drifted: "就绪位与输入戳不同窗",
+        failed: "切换失败",
+      }[topo.phase] || topo.phase;
+    });
+
+    const filteredAudit = computed(() => {
+      if (!auditKind.value) return auditRows.value;
+      if (auditKind.value === "topology") {
+        return auditRows.value.filter(
+          (a) => a.action.includes("拓扑") || (a.target || "").startsWith("topology:")
+        );
+      }
+      if (auditKind.value === "contention") {
+        return auditRows.value.filter((a) => a.action === "争用失败");
+      }
+      return auditRows.value.filter(
+        (a) => ["跑出清", "封存出清快照", "正式结算入账", "草案升正"].includes(a.action)
+      );
     });
 
     const meritPolyline = computed(() => {
@@ -370,6 +400,64 @@ createApp({
       }
     }
 
+    function shortStamp(stamp) {
+      if (!stamp) return "—";
+      return String(stamp).replace("sha256:", "").slice(0, 12);
+    }
+    function auditDetail(a) {
+      try {
+        return JSON.stringify(JSON.parse(a.detail_json));
+      } catch {
+        return a.detail_json;
+      }
+    }
+    function auditTagClass(a) {
+      if (a.action === "争用失败") return "contention";
+      if (a.action.includes("拓扑")) return "topology";
+      return "";
+    }
+    function runTopology(r) {
+      try {
+        const payload = JSON.parse(r.payload_json);
+        const topo = payload && payload.topology;
+        if (!topo) return "—";
+        return `v${topo.version} · ${shortStamp(topo.input_stamp)}`;
+      } catch {
+        return "—";
+      }
+    }
+    async function doTopologySwitch() {
+      if (!board.value) return;
+      const tradeDate = board.value.period.trade_date;
+      try {
+        await api.topologySwitchBegin(tradeDate, "ui-" + Date.now());
+        flashOk("拓扑切换已发起：拓扑桥接空桩未就绪，正式出清将被拒写");
+        await loadPeriodBoard();
+      } catch (e) {
+        flashErr(e);
+      }
+    }
+    async function doTopologyMarkReady() {
+      if (!board.value) return;
+      try {
+        await api.topologyMarkReady(board.value.period.trade_date);
+        flashOk("拓扑已置就绪（就绪位与输入戳同窗）");
+        await loadPeriodBoard();
+      } catch (e) {
+        flashErr(e);
+      }
+    }
+    async function doTopologyRelease() {
+      if (!board.value) return;
+      try {
+        await api.topologyReleaseMutex(board.value.period.trade_date);
+        flashOk("拓扑切换互斥已释放");
+        await loadPeriodBoard();
+      } catch (e) {
+        flashErr(e);
+      }
+    }
+
     onMounted(() => {
       if (token.value) refreshAll().catch((e) => flashErr(e));
     });
@@ -406,6 +494,9 @@ createApp({
       units,
       participantRows,
       auditRows,
+      auditKind,
+      filteredAudit,
+      topoPhaseLabel,
       stubErr,
       canDispatch,
       canTrade,
@@ -425,6 +516,13 @@ createApp({
       assessFormal,
       tryScada,
       tryCim,
+      shortStamp,
+      auditDetail,
+      auditTagClass,
+      runTopology,
+      doTopologySwitch,
+      doTopologyMarkReady,
+      doTopologyRelease,
     };
   },
   template: shellTemplate,

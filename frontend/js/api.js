@@ -51,5 +51,17 @@ export function createApi(tokenRef) {
     imbalance: () => request("/api/imbalance/list"),
     audits: () => request("/api/audit/logs"),
     runs: () => request("/api/clearings/runs"),
+    topologyStatus: (tradeDate) => request(`/api/topology/${tradeDate}/status`),
+    topologySwitchBegin: (tradeDate, attemptId) =>
+      request(`/api/topology/${tradeDate}/switch_begin`, {
+        method: "POST",
+        body: { attempt_id: attemptId },
+      }),
+    topologyMarkReady: (tradeDate) =>
+      request(`/api/topology/${tradeDate}/mark_ready`, { method: "POST", body: {} }),
+    topologyReleaseMutex: (tradeDate) =>
+      request(`/api/topology/${tradeDate}/release_mutex`, { method: "POST", body: {} }),
+    changeHistory: (table) =>
+      request(`/api/audit/history${table ? "?table=" + table : ""}`),
   };
 }
